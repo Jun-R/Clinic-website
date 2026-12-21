@@ -5,18 +5,16 @@ import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
 const EVENTS_DATA = [
   {
     id: 1,
-    title: "내 몸에서 시작하는 자연스러운 변화",
+    title: "Winter Healing Mood 🎄❄️",
     //date: "2024. 12. 01 ~ 2025. 02. 28",
-    description: "자가혈을 활용한 재생 시술로 자연스럽고 조화로운 변화를 경험해보세요",
+    description: "미톡스와 함께 하세요",
     imageUrls: [
-      "/img/줄기메타셀.png",
-      "/img/MCT.png",
-      "/img/타임라인.png",
-      "/img/프리미엄하이브리드.png",
-      "/img/전신항산화.png",
-      "/img/피부집중.png",
+      "/img/Dec26_1.jpg",
+      "/img/Dec26_2.jpg",
+      "/img/Dec26_3.jpg",
+      "/img/Dec26_4.jpg",
     ],
-    videoUrl: "/img/26F미톡스.mp4",
+    videoUrl: "/img/26W미톡스.mp4",
   },
 ];
 
