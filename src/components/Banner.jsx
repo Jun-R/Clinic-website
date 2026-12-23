@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 // Put gallery images in public/img/ and list them here.
 // Optional: { src, position } — position is a Tailwind object-* class (e.g. object-[center_35%]).
@@ -16,10 +17,17 @@ const galleryImages = [
 
 ];
 
+const arrowClass =
+  "absolute top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full " +
+  "bg-black/30 text-white/80 backdrop-blur-sm transition-colors duration-200 hover:bg-black/50 hover:text-white " +
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:h-12 sm:w-12";
+
 export default function Banner() {
   const [active, setActive] = useState(0);
   const scrollerRef = useRef(null);
   const slideRefs = useRef([]);
+  // Slide a click is scrolling to, or null when the user is scrolling by hand.
+  const targetRef = useRef(null);
 
   useEffect(() => {
     const root = scrollerRef.current;
@@ -36,7 +44,11 @@ export default function Banner() {
         }
         if (!best) return;
         const index = Number(best.target.dataset.index);
-        if (!Number.isNaN(index)) setActive(index);
+        if (Number.isNaN(index)) return;
+        // Ignore the slides passed on the way to a clicked one.
+        if (targetRef.current !== null && targetRef.current !== index) return;
+        targetRef.current = null;
+        setActive(index);
       },
       {
         root,
@@ -48,14 +60,37 @@ export default function Banner() {
       if (slide) observer.observe(slide);
     });
 
-    return () => observer.disconnect();
+    const releaseTarget = () => {
+      targetRef.current = null;
+    };
+    const syncActive = () => {
+      targetRef.current = null;
+      setActive(Math.round(root.scrollLeft / root.clientWidth));
+    };
+    root.addEventListener("wheel", releaseTarget, { passive: true });
+    root.addEventListener("touchstart", releaseTarget, { passive: true });
+    root.addEventListener("scrollend", syncActive);
+
+    return () => {
+      observer.disconnect();
+      root.removeEventListener("wheel", releaseTarget);
+      root.removeEventListener("touchstart", releaseTarget);
+      root.removeEventListener("scrollend", syncActive);
+    };
   }, []);
 
   function goTo(index) {
+    const root = scrollerRef.current;
     const slide = slideRefs.current[index];
-    if (!slide) return;
-    slide.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
+    if (!root || !slide) return;
+    targetRef.current = index;
+    root.scrollTo({ left: slide.offsetLeft, behavior: "smooth" });
     setActive(index);
+  }
+
+  // Wraps around: next on the last photo returns to the first, and vice versa.
+  function step(delta) {
+    goTo((active + delta + galleryImages.length) % galleryImages.length);
   }
 
   if (galleryImages.length === 0) return null;
@@ -113,6 +148,27 @@ export default function Banner() {
             </motion.div>
           )}
         </AnimatePresence>
+
+        {galleryImages.length > 1 && (
+          <>
+            <button
+              type="button"
+              aria-label="이전 사진"
+              onClick={() => step(-1)}
+              className={arrowClass + " left-3 sm:left-5"}
+            >
+              <ChevronLeft className="h-6 w-6 sm:h-7 sm:w-7" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              aria-label="다음 사진"
+              onClick={() => step(1)}
+              className={arrowClass + " right-3 sm:right-5"}
+            >
+              <ChevronRight className="h-6 w-6 sm:h-7 sm:w-7" aria-hidden="true" />
+            </button>
+          </>
+        )}
 
         {galleryImages.length > 1 && (
           <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center sm:bottom-5">

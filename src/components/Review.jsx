@@ -327,7 +327,9 @@ const REVIEWS = [
 ];
 
 function ReviewRow({ reviews, rowKey }) {
-  const loop = [...reviews, ...reviews, ...reviews];
+  // Exactly two copies: .scrolling-banner moves by -50%, which is one full copy,
+  // so the end of the animation looks identical to its start.
+  const loop = [...reviews, ...reviews];
 
   return (
     <div className="relative overflow-hidden rounded-xl">
@@ -335,6 +337,7 @@ function ReviewRow({ reviews, rowKey }) {
         {loop.map((review, index) => (
           <article
             key={`${rowKey}-${review.id}-${index}`}
+            aria-hidden={index >= reviews.length ? true : undefined}
             className="
               w-[280px] sm:w-[320px]
               flex-shrink-0
